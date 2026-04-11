@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "InstallerApp/1.0.0": {
+        "dependencies": {
+          "PasswordAuthSystem": "1.0.0"
+        },
+        "runtime": {
+          "InstallerApp.dll": {}
+        }
+      },
+      "PasswordAuthSystem/1.0.0": {
+        "runtime": {
+          "PasswordAuthSystem.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "InstallerApp/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "PasswordAuthSystem/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}

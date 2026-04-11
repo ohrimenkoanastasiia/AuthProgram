@@ -152,5 +152,52 @@ namespace PasswordAuthSystem
                 }
             }
         }
+
+    private bool VerifySystemProtection()
+        {
+            try
+            {
+                // Перевірка наявності підпису
+                if (!RegistryHelper.SignatureExists())
+                {
+                    MessageBox.Show(
+                        "Програма не встановлена коректно!\n" +
+                        "Запустіть програму-інсталятор.",
+                        "Помилка",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return false;
+                }
+
+                // Збір інформації про поточну систему
+                string systemInfo = SystemInfoCollector.CollectSystemInfo(); // <<<--- ЗМІНЕНО
+                byte[] hash = SystemInfoCollector.ComputeHash(systemInfo);   // <<<--- ЗМІНЕНО
+
+                // Зчитування підпису та публічного ключа з реєстру
+                string signatureBase64 = RegistryHelper.LoadSignature();
+                string publicKey = RegistryHelper.LoadPublicKey();
+
+                if (string.IsNullOrEmpty(signatureBase64) || string.IsNullOrEmpty(publicKey))
+                {
+                    return false;
+                }
+
+                byte[] signature = CryptoHelper.FromBase64(signatureBase64);
+
+                // Перевірка підпису
+                bool isValid = CryptoHelper.VerifySignature(hash, signature, publicKey);
+
+                return isValid;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Помилка перевірки захисту: {ex.Message}",
+                    "Помилка",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+                return false;
+            }
+        }
     }
 }
