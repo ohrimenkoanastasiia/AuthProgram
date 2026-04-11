@@ -5,14 +5,12 @@ namespace PasswordAuthSystem
 {
     public static class RegistryHelper
     {
-        // Замініть на ваше прізвище!
-        private const string REGISTRY_PATH = @"Software\Okhrimenko"; // <<<--- ЗМІНІТЬ!
+        private const string REGISTRY_PATH = @"Software\Okhrimenko"; 
         private const string SIGNATURE_VALUE = "Signature";
         private const string PUBLIC_KEY_VALUE = "PublicKey";
 
-        /// <summary>
         /// Зберігає підпис у реєстр
-        /// </summary>
+
         public static void SaveSignature(string signature)
         {
             try
@@ -31,9 +29,7 @@ namespace PasswordAuthSystem
             }
         }
 
-        /// <summary>
         /// Зчитує підпис з реєстру
-        /// </summary>
         public static string LoadSignature()
         {
             try
@@ -55,9 +51,7 @@ namespace PasswordAuthSystem
             return string.Empty;
         }
 
-        /// <summary>
         /// Зберігає публічний ключ у реєстр
-        /// </summary>
         public static void SavePublicKey(string publicKey)
         {
             try
@@ -76,9 +70,8 @@ namespace PasswordAuthSystem
             }
         }
 
-        /// <summary>
         /// Зчитує публічний ключ з реєстру
-        /// </summary>
+
         public static string LoadPublicKey()
         {
             try
@@ -100,9 +93,7 @@ namespace PasswordAuthSystem
             return string.Empty;
         }
 
-        /// <summary>
         /// Перевіряє, чи існує підпис у реєстрі
-        /// </summary>
         public static bool SignatureExists()
         {
             try

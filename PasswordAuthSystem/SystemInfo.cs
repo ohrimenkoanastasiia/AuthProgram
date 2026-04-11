@@ -1,23 +1,18 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 using System.IO;
-using System.Security.Cryptography;
 using System.Text;
 
 namespace PasswordAuthSystem
 {
     public static class SystemInfoCollector
     {
-        // Імпорт WinAPI функцій
         [DllImport("user32.dll")]
         private static extern int GetSystemMetrics(int nIndex);
 
-        private const int SM_CMOUSEBUTTONS = 43; // Кількість кнопок миші
-        private const int SM_CYSCREEN = 1;       // Висота екрану
+        private const int SM_CMOUSEBUTTONS = 43;
+        private const int SM_CYSCREEN = 1;
 
-        /// <summary>
-        /// Збирає інформацію про систему
-        /// </summary>
         public static string CollectSystemInfo()
         {
             StringBuilder info = new StringBuilder();
@@ -46,16 +41,16 @@ namespace PasswordAuthSystem
                 int screenHeight = GetSystemMetrics(SM_CYSCREEN);
                 info.AppendLine($"ScreenHeight:{screenHeight}");
 
-                // 7. Мітка тома (диск C:)
+                // 7. Мітка тома СИСТЕМНОГО диску
                 try
                 {
                     DriveInfo driveInfo = new DriveInfo("C");
                     if (driveInfo.IsReady)
                     {
-                        string volumeLabel = driveInfo.VolumeLabel;
-                        if (string.IsNullOrEmpty(volumeLabel))
-                            volumeLabel = "NO_LABEL";
-                        info.AppendLine($"VolumeLabel:{volumeLabel}");
+                        string label = string.IsNullOrEmpty(driveInfo.VolumeLabel)
+                            ? "NO_LABEL"
+                            : driveInfo.VolumeLabel;
+                        info.AppendLine($"VolumeLabel:{label}");
                     }
                     else
                     {
@@ -75,21 +70,19 @@ namespace PasswordAuthSystem
             return info.ToString();
         }
 
-        /// <summary>
-        /// Обчислює SHA256 хеш рядка
-        /// </summary>
         public static byte[] ComputeHash(string data)
         {
-            using (SHA256 sha256 = SHA256.Create())
+            using (System.Security.Cryptography.SHA256 sha256 =
+                System.Security.Cryptography.SHA256.Create())
             {
                 byte[] bytes = Encoding.UTF8.GetBytes(data);
                 return sha256.ComputeHash(bytes);
             }
         }
 
-        /// <summary>
+        
         /// Конвертує байти в hex рядок
-        /// </summary>
+        
         public static string BytesToHex(byte[] bytes)
         {
             StringBuilder hex = new StringBuilder(bytes.Length * 2);

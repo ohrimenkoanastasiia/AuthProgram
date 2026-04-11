@@ -2,6 +2,9 @@
 using System.IO;
 using System.Windows.Forms;
 using PasswordAuthSystem;
+using IWshRuntimeLibrary;
+
+using File = System.IO.File;
 
 namespace InstallerApp
 {
@@ -259,11 +262,8 @@ namespace InstallerApp
                 string systemInfo = SystemInfoCollector.CollectSystemInfo();
                 AddLog(systemInfo);
 
-                // ===== КРОК 5: Хешування =====
-                lblStatus.Text = "Обчислення хешу...";
-                byte[] hash = SystemInfoCollector.ComputeHash(systemInfo);
-                string hashHex = SystemInfoCollector.BytesToHex(hash);
-                AddLog($"Хеш (SHA256): {hashHex.Substring(0, 64)}...");
+                // ===== КРОК 5: ПІДГОТОВКА ДАНИХ (БЕЗ ручного хешування) =====
+                byte[] dataToSign = System.Text.Encoding.UTF8.GetBytes(systemInfo);
 
                 // ===== КРОК 6: Генерація ключів =====
                 lblStatus.Text = "Генерація криптографічних ключів...";
@@ -276,9 +276,10 @@ namespace InstallerApp
                 lblStatus.Text = "Підписування даних...";
                 AddLog("Створення цифрового підпису...");
 
-                byte[] signature = CryptoHelper.SignData(hash, privateKey);
+                // ПЕРЕДАЄМО dataToSign ЗАМІСТЬ hash
+                byte[] signature = CryptoHelper.SignData(dataToSign, privateKey);
                 string signatureBase64 = CryptoHelper.ToBase64(signature);
-                AddLog($"✓ Підпис створено (довжина: {signatureBase64.Length} символів)");
+                AddLog($"✓ Підпис створено");
 
                 // ===== КРОК 8: Запис у реєстр =====
                 lblStatus.Text = "Запис у реєстр Windows...";
@@ -290,21 +291,17 @@ namespace InstallerApp
                 RegistryHelper.SavePublicKey(publicKey);
                 AddLog("✓ Публічний ключ збережено");
 
+                // ===== КРОК 9: Створення ярлика =====
+                lblStatus.Text = "Створення ярлика...";
+                string finalExePath = Path.Combine(installPath, "PasswordAuthSystem.exe");
+                CreateDesktopShortcut(finalExePath);
+
                 // ===== ЗАВЕРШЕННЯ =====
                 lblStatus.Text = "✓ Встановлення завершено успішно!";
                 lblStatus.ForeColor = System.Drawing.Color.Green;
-                AddLog("\n" + new string('=', 50));
-                AddLog("ВСТАНОВЛЕННЯ ЗАВЕРШЕНО УСПІШНО!");
-                AddLog(new string('=', 50));
-
-                MessageBox.Show(
-                    $"Програму успішно встановлено!\n\n" +
-                    $"Папка: {installPath}\n" +
-                    $"Файлів: {copiedCount}\n\n" +
-                    $"Файл програми:\n{Path.Combine(installPath, "PasswordAuthSystem.exe")}",
-                    "Успіх!",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                
+                MessageBox.Show("Програму успішно встановлено та прив'язано до цього ПК!", 
+                    "Успіх", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
                 // Пропонуємо запустити
                 if (MessageBox.Show(
@@ -346,6 +343,29 @@ namespace InstallerApp
 
                 btnInstall.Enabled = true;
                 btnBrowse.Enabled = true;
+            }
+        }
+
+        private void CreateDesktopShortcut(string targetExePath)
+        {
+            try
+            {
+                string desktopPath = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+                string shortcutLocation = Path.Combine(desktopPath, "PasswordAuthSystem.lnk");
+
+                WshShell shell = new WshShell();
+                IWshShortcut shortcut = (IWshShortcut)shell.CreateShortcut(shortcutLocation);
+
+                shortcut.Description = "Система автентифікації";
+                shortcut.TargetPath = targetExePath; 
+                shortcut.WorkingDirectory = Path.GetDirectoryName(targetExePath);
+                shortcut.Save();
+
+                AddLog("✓ Ярлик на робочому столі створено");
+            }
+            catch (Exception ex)
+            {
+                AddLog($"✗ Не вдалося створити ярлик: {ex.Message}", true);
             }
         }
     }

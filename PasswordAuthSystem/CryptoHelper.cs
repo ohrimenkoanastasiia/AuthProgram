@@ -7,9 +7,7 @@ namespace PasswordAuthSystem
     {
         private const int KEY_SIZE = 2048;
 
-        /// <summary>
         /// Генерує пару ключів RSA
-        /// </summary>
         public static (string publicKey, string privateKey) GenerateKeyPair()
         {
             using (RSACryptoServiceProvider rsa = new RSACryptoServiceProvider(KEY_SIZE))
@@ -27,9 +25,7 @@ namespace PasswordAuthSystem
             }
         }
 
-        /// <summary>
         /// Підписує дані приватним ключем
-        /// </summary>
         public static byte[] SignData(byte[] data, string privateKey)
         {
             using (RSACryptoServiceProvider rsa = new RSACryptoServiceProvider(KEY_SIZE))
@@ -46,9 +42,7 @@ namespace PasswordAuthSystem
             }
         }
 
-        /// <summary>
         /// Перевіряє підпис за допомогою публічного ключа
-        /// </summary>
         public static bool VerifySignature(byte[] data, byte[] signature, string publicKey)
         {
             try
@@ -72,17 +66,13 @@ namespace PasswordAuthSystem
             }
         }
 
-        /// <summary>
         /// Конвертує byte[] в Base64 рядок
-        /// </summary>
         public static string ToBase64(byte[] data)
         {
             return Convert.ToBase64String(data);
         }
 
-        /// <summary>
         /// Конвертує Base64 рядок в byte[]
-        /// </summary>
         public static byte[] FromBase64(string base64)
         {
             return Convert.FromBase64String(base64);
