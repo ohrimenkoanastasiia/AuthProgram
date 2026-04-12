@@ -8,7 +8,7 @@ namespace PasswordAuthSystem
 {
     public partial class ChangePasswordForm : Form
     {
-        private const string DATA_FILE = "users.dat";
+        private const string TEMP_DATA_FILE = "users.dat";
         private string username;
 
         public ChangePasswordForm(string user)
@@ -114,10 +114,10 @@ namespace PasswordAuthSystem
         {
             List<UserAccount> users = new List<UserAccount>();
 
-            if (!File.Exists(DATA_FILE))
+            if (!File.Exists(TEMP_DATA_FILE))
                 return users;
 
-            using (StreamReader sr = new StreamReader(DATA_FILE))
+            using (StreamReader sr = new StreamReader(TEMP_DATA_FILE))
             {
                 while (!sr.EndOfStream)
                 {
@@ -144,7 +144,7 @@ namespace PasswordAuthSystem
 
         private void SaveUsers(List<UserAccount> users)
         {
-            using (StreamWriter sw = new StreamWriter(DATA_FILE, false))
+            using (StreamWriter sw = new StreamWriter(TEMP_DATA_FILE, false))
             {
                 foreach (var user in users)
                 {

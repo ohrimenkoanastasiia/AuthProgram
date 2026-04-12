@@ -291,7 +291,55 @@ namespace InstallerApp
                 RegistryHelper.SavePublicKey(publicKey);
                 AddLog("✓ Публічний ключ збережено");
 
-                // ===== КРОК 9: Створення ярлика =====
+                // ===== КРОК 9: Парольна фраза для шифрування =====
+                lblStatus.Text = "Налаштування парольної фрази...";
+                AddLog("\nНалаштування шифрування файлу облікових записів:");
+
+                string passwordPhrase = Microsoft.VisualBasic.Interaction.InputBox(
+                    "Введіть парольну фразу для шифрування файлу облікових записів.\n\n" +
+                    "Ця фраза буде використовуватись для захисту даних користувачів.\n" +
+                    "Запам'ятайте її - без неї неможливо буде відновити дані!",
+                    "Парольна фраза",
+                    "MySecurePassword123");
+
+                if (string.IsNullOrEmpty(passwordPhrase))
+                {
+                    AddLog("✗ Парольну фразу не введено! Використано значення за замовчуванням.", true);
+                    passwordPhrase = "DefaultPassword" + DateTime.Now.Ticks;
+                }
+
+                AddLog($"Парольна фраза встановлена (довжина: {passwordPhrase.Length} символів)");
+
+                // Зберігаємо парольну фразу в реєстр
+                RegistryHelper.SavePasswordPhrase(passwordPhrase);
+                AddLog("✓ Парольну фразу збережено в реєстр");
+
+                // Шифруємо файл users.dat якщо він існує
+                string usersDataPath = Path.Combine(installPath, "users.dat");
+                if (File.Exists(usersDataPath))
+                {
+                    try
+                    {
+                        AddLog("Шифрування файлу users.dat...");
+                        string encryptedPath = usersDataPath + ".enc";
+
+                        FileEncryption.EncryptFile(usersDataPath, encryptedPath, passwordPhrase);
+
+                        // Видаляємо оригінал
+                        File.Delete(usersDataPath);
+
+                        // Перейменовуємо зашифрований файл
+                        File.Move(encryptedPath, usersDataPath);
+
+                        AddLog("✓ Файл users.dat зашифровано");
+                    }
+                    catch (Exception ex)
+                    {
+                        AddLog($"✗ Помилка шифрування: {ex.Message}", true);
+                    }
+                }
+
+                // ===== КРОК 10: Створення ярлика =====
                 lblStatus.Text = "Створення ярлика...";
                 string finalExePath = Path.Combine(installPath, "PasswordAuthSystem.exe");
                 CreateDesktopShortcut(finalExePath);

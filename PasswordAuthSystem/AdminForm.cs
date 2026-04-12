@@ -8,7 +8,7 @@ namespace PasswordAuthSystem
 {
     public partial class AdminForm : Form
     {
-        private const string DATA_FILE = "users.dat";
+        private const string TEMP_DATA_FILE = "users.dat";
         private List<UserAccount> users = new List<UserAccount>();
 
         public AdminForm()
@@ -139,10 +139,10 @@ namespace PasswordAuthSystem
         {
             List<UserAccount> usersList = new List<UserAccount>();
 
-            if (!File.Exists(DATA_FILE))
+            if (!File.Exists(TEMP_DATA_FILE))
                 return usersList;
 
-            using (StreamReader sr = new StreamReader(DATA_FILE))
+            using (StreamReader sr = new StreamReader(TEMP_DATA_FILE))
             {
                 while (!sr.EndOfStream)
                 {
@@ -169,7 +169,7 @@ namespace PasswordAuthSystem
 
         private void SaveUsers(List<UserAccount> usersList)
         {
-            using (StreamWriter sw = new StreamWriter(DATA_FILE, false))
+            using (StreamWriter sw = new StreamWriter(TEMP_DATA_FILE, false))
             {
                 foreach (var user in usersList)
                 {

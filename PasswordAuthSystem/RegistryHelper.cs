@@ -5,9 +5,10 @@ namespace PasswordAuthSystem
 {
     public static class RegistryHelper
     {
-        private const string REGISTRY_PATH = @"Software\Okhrimenko"; 
+        private const string REGISTRY_PATH = @"Software\Okhrimenko";
         private const string SIGNATURE_VALUE = "Signature";
         private const string PUBLIC_KEY_VALUE = "PublicKey";
+        private const string PASSWORD_PHRASE_VALUE = "CocaCola";
 
         /// Зберігає підпис у реєстр
 
@@ -112,6 +113,70 @@ namespace PasswordAuthSystem
             }
 
             return false;
+        }
+
+    /// <summary>
+/// Зберігає парольну фразу у реєстр (зашифровану)
+/// </summary>
+public static void SavePasswordPhrase(string passwordPhrase)
+        {
+            try
+            {
+                // Шифруємо парольну фразу через DPAPI (Data Protection API)
+                byte[] plainBytes = System.Text.Encoding.UTF8.GetBytes(passwordPhrase);
+                byte[] encryptedBytes = System.Security.Cryptography.ProtectedData.Protect(
+                    plainBytes,
+                    null,
+                    System.Security.Cryptography.DataProtectionScope.CurrentUser);
+
+                string encryptedBase64 = Convert.ToBase64String(encryptedBytes);
+
+                using (RegistryKey key = Registry.CurrentUser.CreateSubKey(REGISTRY_PATH))
+                {
+                    if (key != null)
+                    {
+                        key.SetValue(PASSWORD_PHRASE_VALUE, encryptedBase64);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Помилка запису парольної фрази: {ex.Message}");
+            }
+        }
+
+        /// <summary>
+        /// Зчитує парольну фразу з реєстру
+        /// </summary>
+        public static string LoadPasswordPhrase()
+        {
+            try
+            {
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(REGISTRY_PATH))
+                {
+                    if (key != null)
+                    {
+                        object value = key.GetValue(PASSWORD_PHRASE_VALUE);
+                        if (value != null)
+                        {
+                            string encryptedBase64 = value.ToString();
+                            byte[] encryptedBytes = Convert.FromBase64String(encryptedBase64);
+                            byte[] plainBytes = System.Security.Cryptography.ProtectedData.Unprotect(
+                                encryptedBytes,
+                                null,
+                                System.Security.Cryptography.DataProtectionScope.CurrentUser);
+
+                            return System.Text.Encoding.UTF8.GetString(plainBytes);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception($"Помилка читання парольної фрази: {ex.Message}");
+            }
+
+            return string.Empty;
         }
     }
 }

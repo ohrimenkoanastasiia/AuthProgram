@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PasswordAuthSystem")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+78b903c384f7d78e2f6b39e3f9b3bcb73c3c13ff")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+24bfd30d75ced2f6309cb78510ca61522e2edaf0")]
 [assembly: System.Reflection.AssemblyProductAttribute("PasswordAuthSystem")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PasswordAuthSystem")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
